@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Brewster Labor Market Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#0c0a07;--bg2:#171410;--bg3:#201d18;--bg4:#2a2620;--border:#3a342a;--border2:#4e4638;--gold:#c9a84c;--gold2:#e8c96a;--gold-dim:#6b5520;--ink:#f0e6cc;--ink2:#b09a70;--ink3:#7a6848;--green:#4ade80;--blue:#60a5fa;--amber:#fcd34d;--red:#f87171;}
+body{font-family:'Source Serif 4',serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+button{font-family:'Inter',sans-serif;cursor:pointer;border:none;}
+input,textarea,select{font-family:'Source Serif 4',serif;}
+.screen{display:none;}.screen.active{display:block;}
+.wrap{max-width:880px;margin:0 auto;padding:22px 18px 80px;}
+.masthead{background:var(--bg2);border-bottom:2px solid var(--gold);}
+.mast-top{border-bottom:1px solid var(--border);padding:10px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.mast-name{font-family:'Playfair Display',serif;font-size:clamp(16px,4vw,26px);font-weight:900;color:var(--gold);}
+.mast-date{font-family:'Inter',sans-serif;font-size:11px;color:var(--ink3);font-style:italic;}
+.mast-bottom{padding:8px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.mast-tagline{font-size:12px;color:var(--ink2);font-style:italic;}
+.lvl-row{display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:3px;gap:3px;}
+.lvl-btn{font-family:'Inter',sans-serif;border-radius:99px;padding:5px 13px;font-size:11px;font-weight:700;background:none;color:var(--ink3);transition:all .2s;}
+.lvl-btn.on-std{background:var(--ink2);color:var(--bg);}
+.lvl-btn.on-sup{background:#2563eb;color:#fff;}
+.lvl-btn.on-mod{background:#15803d;color:#fff;}
+.prog-strip{background:var(--bg3);border-bottom:1px solid var(--border);padding:7px 22px;}
+.prog-inner{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px;}
+.prog-track{flex:1;background:var(--bg4);border-radius:99px;height:4px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width .5s;}
+.prog-lbl{font-family:'Inter',sans-serif;font-size:11px;color:var(--ink3);white-space:nowrap;}
+.save-pip{width:6px;height:6px;border-radius:50%;background:var(--ink3);flex-shrink:0;transition:background .3s;}
+.sc-tracker{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:18px;}
+.sc-pip{font-family:'Inter',sans-serif;width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink3);}
+.sc-pip.cur{border-color:var(--gold);color:var(--gold);background:var(--bg4);}
+.sc-pip.ok{background:#052e16;border-color:var(--green);color:var(--green);}
+.sc-pip.bad{background:#1f0a0a;border-color:var(--red);color:var(--red);}
+.sc-pip.done{background:var(--bg4);border-color:var(--border2);color:var(--ink2);}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--gold-dim),transparent);}
+.card-kicker{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:7px;}
+.card-hed{font-family:'Playfair Display',serif;font-size:clamp(18px,4vw,26px);font-weight:900;color:var(--ink);line-height:1.25;margin-bottom:6px;}
+.type-ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:18px;}
+.tc{border-radius:10px;padding:11px 13px;cursor:pointer;transition:all .2s;}
+.tc-f{background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);}
+.tc-c{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.2);}
+.tc-s{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);}
+.tc-st{background:rgba(252,211,77,.08);border:1px solid rgba(252,211,77,.2);}
+.tc-name{font-family:'Inter',sans-serif;font-size:12px;font-weight:700;margin-bottom:3px;}
+.tc-f .tc-name{color:#a78bfa;}.tc-c .tc-name{color:#93c5fd;}.tc-s .tc-name{color:#86efac;}.tc-st .tc-name{color:#fcd34d;}
+.tc-tap{font-family:'Inter',sans-serif;font-size:10px;color:var(--ink3);margin-top:2px;}
+.tc-def{font-size:12px;color:var(--ink3);line-height:1.55;max-height:0;overflow:hidden;transition:max-height .3s,opacity .3s;opacity:0;}
+.tc.open .tc-def{max-height:80px;opacity:1;}
+.event-box{background:var(--bg3);border:1px solid var(--border);border-left:4px solid var(--gold-dim);border-radius:0 10px 10px 0;padding:16px;margin-bottom:18px;font-size:15px;line-height:1.9;}
+.event-box.easy{font-size:16px;line-height:2.0;}
+.diff-tag{font-family:'Inter',sans-serif;display:inline-flex;align-items:center;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;margin-right:7px;}
+.diff-easy{background:rgba(74,222,128,.12);color:#4ade80;}
+.diff-med{background:rgba(251,146,60,.12);color:#fb923c;}
+.diff-hard{background:rgba(248,113,113,.12);color:#f87171;}
+.ind-tag{font-family:'Inter',sans-serif;display:inline-flex;align-items:center;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:600;background:var(--bg4);color:var(--ink2);border:1px solid var(--border2);}
+.ans-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+@media(max-width:500px){.ans-grid{grid-template-columns:1fr;}}
+.ans-btn{font-family:'Inter',sans-serif;background:var(--bg3);border:2px solid var(--border);border-radius:10px;padding:11px 14px;cursor:pointer;transition:all .2s;text-align:left;font-size:13px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:8px;}
+.ans-btn:hover{border-color:var(--gold-dim);color:var(--ink);}
+.ans-btn.sel{border-color:var(--gold);background:rgba(201,168,76,.08);color:var(--ink);}
+.ans-btn.ok,.ans-btn.reveal-ok{background:#052e16;border-color:var(--green);color:var(--green);}
+.ans-btn.wrong{background:#1f0a0a;border-color:var(--red);color:var(--red);}
+.type-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.fl{font-family:'Inter',sans-serif;display:block;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.starter{border-radius:7px;padding:9px 12px;font-family:'Inter',sans-serif;font-size:12px;line-height:1.65;margin-bottom:8px;}
+.starter-sup{background:rgba(252,211,77,.05);border:1px solid rgba(252,211,77,.15);color:var(--amber);}
+.starter-mod{background:rgba(74,222,128,.05);border:1px solid rgba(74,222,128,.2);color:var(--green);}
+.field-ta{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--ink);padding:10px 12px;font-size:13px;line-height:1.7;resize:vertical;min-height:85px;font-family:'Source Serif 4',serif;}
+.field-ta:focus{outline:1px solid var(--gold-dim);}
+.field-ta::placeholder{color:var(--ink3);}
+.word-bank{background:rgba(74,222,128,.04);border:1px solid rgba(74,222,128,.15);border-radius:9px;padding:11px 14px;margin-bottom:10px;}
+.wb-lbl{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;}
+.wb-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.wc{font-family:'Inter',sans-serif;background:var(--bg4);border:1px solid rgba(74,222,128,.2);border-radius:99px;padding:3px 10px;font-size:11px;color:var(--green);cursor:pointer;user-select:none;}
+.wc:hover{background:#052e16;}
+.fb-box{border-radius:11px;padding:14px 16px;margin-top:12px;display:none;}
+.fb-box.show{display:block;}
+.fb-ok{background:#052e16;border:1px solid rgba(74,222,128,.3);}
+.fb-wrong{background:#1f0a0a;border:1px solid rgba(248,113,113,.3);}
+.fb-title{font-family:'Inter',sans-serif;font-weight:700;font-size:14px;margin-bottom:6px;}
+.fb-ok .fb-title{color:var(--green);}.fb-wrong .fb-title{color:var(--red);}
+.fb-body{font-size:13px;color:var(--ink2);line-height:1.75;}
+.policy-section{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:18px;margin-top:14px;border-left:4px solid var(--blue);}
+.policy-kicker{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px;}
+.policy-q{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:12px;line-height:1.6;font-family:'Playfair Display',serif;}
+.pol-opt{font-family:'Inter',sans-serif;background:var(--bg4);border:2px solid var(--border);border-radius:9px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:all .2s;font-size:13px;color:var(--ink2);width:100%;text-align:left;display:flex;align-items:flex-start;gap:10px;}
+.pol-opt:hover{border-color:var(--blue);}
+.pol-opt.sel{border-color:var(--blue);background:rgba(96,165,250,.08);color:var(--ink);}
+.pol-opt.pol-ok{background:#0c1a2e;border-color:var(--blue);color:var(--blue);}
+.pol-opt.pol-wrong{background:#1a0c0c;border-color:var(--red);color:var(--red);}
+.pol-letter{font-weight:800;font-size:12px;flex-shrink:0;margin-top:1px;}
+.pol-fb{border-radius:9px;padding:12px 14px;margin-top:10px;font-size:13px;display:none;}
+.pol-fb.show{display:block;}
+.pol-fb-ok{background:#0c1a2e;border:1px solid rgba(96,165,250,.3);color:var(--blue);}
+.pol-fb-wrong{background:#1a0c0c;border:1px solid rgba(248,113,113,.3);color:var(--red);}
+.hint-btn{font-family:'Inter',sans-serif;background:none;border:1px dashed var(--border2);border-radius:7px;color:var(--ink3);padding:6px 13px;font-size:12px;margin-bottom:10px;transition:all .2s;}
+.hint-btn:hover{border-color:var(--gold-dim);color:var(--gold);}
+.hint-box{background:rgba(201,168,76,.05);border:1px solid rgba(201,168,76,.15);border-radius:8px;padding:11px 14px;margin-bottom:10px;font-family:'Inter',sans-serif;font-size:13px;color:var(--amber);display:none;}
+.hint-box.show{display:block;}
+.ext-box{background:rgba(96,165,250,.05);border:1px solid rgba(96,165,250,.12);border-radius:9px;padding:12px 14px;margin-top:12px;display:none;}
+.ext-box.show{display:block;}
+.ext-kicker{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;}
+.btn{font-family:'Inter',sans-serif;border-radius:9px;padding:10px 18px;font-size:13px;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:7px;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1208;}
+.btn-gold:hover{opacity:.9;transform:translateY(-1px);}
+.btn-dk{background:var(--bg4);color:var(--ink);border:1px solid var(--border2);}
+.btn-dk:hover{border-color:var(--gold-dim);}
+.btn-full{width:100%;justify-content:center;padding:12px;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.news-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.news-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--gold-dim),transparent);}
+.news-card:hover{border-color:var(--gold-dim);}
+.news-card.sel{border-color:var(--gold);background:rgba(201,168,76,.06);}
+.news-hed{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--ink);margin-bottom:5px;line-height:1.4;}
+.news-src{font-family:'Inter',sans-serif;font-size:11px;color:var(--ink3);margin-bottom:8px;}
+.article-brief{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:15px;margin-bottom:16px;font-size:14px;line-height:1.85;color:var(--ink2);border-left:4px solid var(--gold-dim);}
+.fi{font-family:'Inter',sans-serif;width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--ink);padding:10px 13px;font-size:14px;}
+.fi:focus{outline:1px solid var(--gold-dim);}
+.fi::placeholder{color:var(--ink3);}
+.fs{font-family:'Inter',sans-serif;width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--ink);padding:10px 13px;font-size:13px;}
+.score-big{font-family:'Playfair Display',serif;font-size:56px;font-weight:900;color:var(--gold);line-height:1;}
+.score-denom{font-size:22px;color:var(--ink3);}
+.export-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;font-family:'Inter',sans-serif;font-size:12px;color:var(--ink2);line-height:1.8;white-space:pre-wrap;max-height:340px;overflow-y:auto;}
+.ec-card{background:var(--bg2);border:2px dashed var(--gold-dim);border-radius:14px;padding:22px;margin-top:16px;position:relative;}
+.ec-card::after{content:'⭐';position:absolute;top:14px;right:18px;font-size:26px;opacity:.2;}
+.ec-badge{font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:6px;background:rgba(252,211,77,.08);border:1px solid rgba(252,211,77,.25);border-radius:99px;padding:4px 14px;font-size:12px;font-weight:700;color:var(--amber);margin-bottom:12px;}
+.choice-card{background:var(--bg3);border:2px solid var(--border);border-radius:11px;padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:all .2s;}
+.choice-card:hover{border-color:var(--gold-dim);}
+.choice-card.sel{border-color:var(--gold);background:rgba(201,168,76,.07);}
+.t-fab{position:fixed;bottom:20px;right:20px;z-index:100;}
+.t-fab-btn{font-family:'Inter',sans-serif;background:var(--bg3);border:1px solid var(--border2);color:var(--ink3);border-radius:99px;padding:8px 16px;font-size:12px;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.5);}
+.t-fab-btn:hover{color:var(--gold);border-color:var(--gold-dim);}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-bg.open{display:flex;}
+.modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:26px;width:90%;max-width:360px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold);margin-bottom:6px;}
+.modal-sub{font-family:'Inter',sans-serif;font-size:13px;color:var(--ink3);margin-bottom:14px;line-height:1.6;}
+.modal-btns{display:flex;gap:8px;}
+.t-log-modal{max-width:720px !important;max-height:85vh;overflow-y:auto;}
+</style>
+</head>
+<body>
+<div class="masthead">
+  <div class="mast-top">
+    <div><div class="mast-name">The Brewster Economic Gazette</div><div class="mast-date" id="mastDate">Putnam County Labor Market Lab</div></div>
+  </div>
+  <div class="mast-bottom">
+    <div class="mast-tagline" id="mastDeck">Understanding Unemployment in Our Community</div>
+    <div class="lvl-row">
+      <button class="lvl-btn on-std" id="lStd" onclick="setLevel('standard')">📘 Standard</button>
+      <button class="lvl-btn" id="lSup" onclick="setLevel('supported')">📗 Supported</button>
+      <button class="lvl-btn" id="lMod" onclick="setLevel('modified')">🟡 Modified</button>
+    </div>
+  </div>
+</div>
+<div class="prog-strip">
+  <div class="prog-inner">
+    <div class="save-pip" id="savePip"></div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <span class="prog-lbl" id="progLbl">Ready to begin</span>
+  </div>
+</div>
+<div class="wrap">
+  <div id="screen-landing" class="screen active"></div>
+  <div id="screen-briefing" class="screen"></div>
+  <div id="screen-scenario" class="screen"></div>
+  <div id="screen-reflection" class="screen"></div>
+  <div id="screen-final" class="screen"></div>
+  <div id="screen-news" class="screen"></div>
+  <div id="screen-export" class="screen"></div>
+</div>
+<div class="t-fab"><button class="t-fab-btn" onclick="openTL()">👩‍🏫 Teacher</button></div>
+<div class="modal-bg" id="tlModal">
+  <div class="modal-box">
+    <div class="modal-title">👩‍🏫 Teacher View</div>
+    <div class="modal-sub">Enter the teacher password to view the full student record.</div>
+    <input type="password" class="fi" id="tPw" placeholder="Password..." style="margin-bottom:8px;" onkeydown="if(event.key==='Enter')doTL()"/>
+    <div style="color:var(--red);font-size:12px;margin-bottom:8px;display:none;" id="tPwErr">Incorrect password.</div>
+    <div class="modal-btns">
+      <button class="btn btn-gold" onclick="doTL()" style="flex:1;">Enter</button>
+      <button class="btn btn-dk" onclick="closeTL()" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="tlLogModal">
+  <div class="modal-box t-log-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="modal-title">📋 Student Record</div>
+      <button class="btn btn-dk" style="font-size:12px;padding:6px 12px;" onclick="document.getElementById('tlLogModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="export-box" id="tlLog"></div>
+    <button class="btn btn-gold btn-full" style="margin-top:12px;" onclick="copyTL()">📋 Copy</button>
+  </div>
+</div>
+<script>
+const TPW="brewster2025", KEY="brewsterLabV3";
+const SC=[
+  {id:1,title:"Holiday Hiring Ends",industry:"Retail",difficulty:"Easy",
+   event:"Several retail stores near Brewster hired extra workers for the holiday shopping season in November and December. In January, sales dropped and many temporary workers were let go.",
+   eventEasy:"Stores in Brewster hired extra workers for the holiday season. After the holidays ended in January, those workers were no longer needed and lost their jobs.",
+   correct:"Seasonal",explanation:"This is <strong>seasonal unemployment</strong> because the jobs existed only during a predictable, recurring time of year when demand was higher.",
+   hint:"Think about WHEN the jobs appeared and disappeared. Is this tied to a time of year that repeats every year?",
+   extension:"What other local industry in Brewster might experience a similar rise and fall in employment during predictable times of the year?",
+   policy:{q:"Holiday retail workers in Brewster are now unemployed every January. What is the BEST policy response?",
+     opts:[{l:"A",t:"Fund a major job retraining program so retail workers can learn new technology skills",ok:false},{l:"B",t:"Extend seasonal unemployment benefits to bridge the income gap until the next busy season begins",ok:true},{l:"C",t:"Pass a government stimulus package to boost consumer spending and create permanent jobs",ok:false}],
+     explain:"Seasonal unemployment is temporary and predictable — workers will likely be rehired next season. Bridging the income gap with seasonal benefits is the right fit. Retraining is for structural; broad stimulus is for cyclical.",
+     sup:"The best policy for seasonal unemployment is short-term benefits because this type is temporary and predictable. Retraining programs don't make sense here because...",
+     mod:"I chose option ___ because seasonal unemployment is temporary and happens every year. Retraining doesn't make sense here because the workers will..."},
+   wb:["season","holiday","temporary","predictable","recurring","demand","retail","pattern"],
+   sup:"I chose this answer because the job loss was tied to a predictable time of year...",
+   mod:"I chose Seasonal because workers were hired for the holiday season and lost jobs when it ended. This happens every year because..."},
+  {id:2,title:"A Worker Between Jobs",industry:"Health Care & Services",difficulty:"Easy",
+   event:"A medical receptionist left one doctor's office in Brewster after moving across town. She expects to find a similar job soon but is unemployed while filling out applications and interviewing.",
+   eventEasy:"A receptionist at a Brewster doctor's office quit her job after moving. She is looking for a new job nearby and is unemployed while searching. She knows jobs like hers exist.",
+   correct:"Frictional",explanation:"This is <strong>frictional unemployment</strong> because the worker voluntarily left one job and is temporarily between positions while searching. Her skills are still needed.",
+   hint:"Did this worker lose her job because of the economy, technology, or the season? Or did she leave voluntarily to find something new?",
+   extension:"Why is frictional unemployment often considered a normal and healthy sign in an economy?",
+   policy:{q:"Workers like this receptionist are temporarily unemployed while job searching. What is the BEST policy response?",
+     opts:[{l:"A",t:"Launch a large stimulus package to create new jobs in Brewster's economy",ok:false},{l:"B",t:"Provide short-term unemployment benefits and free job placement services to speed up the search",ok:true},{l:"C",t:"Fund long-term retraining programs to teach workers entirely new career skills",ok:false}],
+     explain:"Frictional unemployment is temporary — the worker has marketable skills and just needs to find the right job. Short-term support and job placement match this. Retraining is for structural; stimulus is for cyclical.",
+     sup:"Short-term benefits make sense here because frictional unemployment is different from structural — the worker already has the right skills. She just needs...",
+     mod:"I chose option ___ because this worker just needs time to find a new job. Long-term retraining doesn't make sense because her skills are still..."},
+   wb:["voluntary","temporary","searching","transition","skills","between jobs","job market","application"],
+   sup:"I chose this answer because the worker left on her own and is just looking for a new job...",
+   mod:"I chose Frictional because the worker quit voluntarily and is searching for a new job. Her skills are still useful because..."},
+  {id:3,title:"Construction Slows in a Recession",industry:"Construction Materials",difficulty:"Medium",
+   event:"A national economic downturn causes developers to delay new building projects. A Brewster company that supplies construction materials cuts worker hours and lays off employees because orders have fallen sharply.",
+   eventEasy:"The whole country's economy is in trouble. Fewer buildings are being built near Brewster. A local company that sells construction supplies had to cut jobs because nobody is ordering from them.",
+   correct:"Cyclical",explanation:"This is <strong>cyclical unemployment</strong> because job losses are caused by a broader downturn in the overall economy — not by technology, not by season, and not by a voluntary change.",
+   hint:"Was this caused by a change in technology, a predictable season, or the overall economy getting worse for everyone?",
+   extension:"How would this scenario be different if the company replaced workers with machines instead of cutting jobs because demand fell?",
+   policy:{q:"A national recession has caused layoffs at Brewster's construction supply company. What is the BEST government response?",
+     opts:[{l:"A",t:"Run government stimulus spending — infrastructure projects, tax cuts — to boost overall economic demand",ok:true},{l:"B",t:"Fund technology retraining programs so construction workers can learn software skills",ok:false},{l:"C",t:"Do nothing — this type of unemployment naturally resolves itself every spring",ok:false}],
+     explain:"Cyclical unemployment is caused by falling overall demand. Fiscal or monetary stimulus to boost demand is the correct response. Retraining doesn't address falling demand; this is not seasonal unemployment.",
+     sup:"Government stimulus makes sense for cyclical unemployment because the problem is the whole economy, not a skills mismatch. This means the right fix is to...",
+     mod:"I chose option ___ because a recession means the whole economy is slow. Retraining won't help because the workers' skills are fine — the real problem is..."},
+   wb:["recession","downturn","economy","demand","layoffs","national","stimulus","business cycle"],
+   sup:"I chose this answer because the whole economy slowed down and fewer people needed the company's products...",
+   mod:"I chose Cyclical because a national recession caused fewer orders. When the whole economy slows, that causes ___ unemployment because..."},
+  {id:4,title:"Robots in the Metal Plant",industry:"Metal Manufacturing",difficulty:"Medium",
+   event:"A metal manufacturing company near Brewster installs new automated equipment. Several long-time employees lose their jobs because their old skills are no longer needed in the new system.",
+   eventEasy:"A factory near Brewster bought robots to do jobs people used to do. Workers who knew how to do those old jobs lost them. The robots do the work now and the workers' skills are no longer needed.",
+   correct:"Structural",explanation:"This is <strong>structural unemployment</strong> because technology permanently changed what kind of workers the business needs — a mismatch between workers' skills and available jobs.",
+   hint:"Did the workers lose jobs because the economy slowed down, or because the TYPE of work available permanently changed?",
+   extension:"What kind of retraining might help these workers become employable again? Who should pay for it?",
+   policy:{q:"Workers at the Brewster metal plant have been replaced by automation. What is the BEST policy response?",
+     opts:[{l:"A",t:"Cut interest rates to encourage businesses to invest and hire more workers overall",ok:false},{l:"B",t:"Extend seasonal unemployment benefits until the next hiring cycle begins",ok:false},{l:"C",t:"Fund long-term job retraining programs so workers can learn skills needed in today's economy",ok:true}],
+     explain:"Structural unemployment requires a long-term solution because workers' current skills no longer match available jobs. Retraining is correct. Lower interest rates address cyclical problems; seasonal benefits are for predictable temporary gaps.",
+     sup:"Retraining makes the most sense here because structural unemployment means workers need new skills permanently, not just time to find a job. This is different from frictional because...",
+     mod:"I chose option ___ because automation permanently changed the skills needed. Interest rate cuts won't help because the problem isn't the economy — it's that..."},
+   wb:["automation","technology","skills mismatch","permanent","retraining","structural","machines","replaced"],
+   sup:"I chose this answer because technology changed what skills the factory needed and workers' skills no longer match...",
+   mod:"I chose Structural because robots replaced human workers. The workers' skills don't match new jobs because..."},
+  {id:5,title:"Food Distribution Expands Then Pauses",industry:"Food Distribution",difficulty:"Medium",
+   event:"A Brewster food distribution center hires extra delivery coordinators when nearby schools reopen. A few weeks later, staffing returns to normal and the short-term hires are released.",
+   eventEasy:"A food company in Brewster needed extra workers when local schools reopened. After a few weeks, deliveries went back to normal and those temporary workers lost their jobs.",
+   correct:"Seasonal",explanation:"This best fits <strong>seasonal unemployment</strong> because the temporary increase in staffing was tied to a predictable, recurring pattern — school reopening happens every year.",
+   hint:"Even though this was short, was it tied to a PREDICTABLE pattern that happens every year at the same time?",
+   extension:"Why might some students mistakenly label this frictional unemployment? What is the key difference?",
+   policy:{q:"Food distribution workers are let go every time schools go on break. What is the BEST policy response?",
+     opts:[{l:"A",t:"Provide short-term seasonal benefits so workers have income during the school break periods",ok:true},{l:"B",t:"Pass a large economic stimulus bill to create full-time permanent jobs in food distribution",ok:false},{l:"C",t:"Fund retraining programs so workers can transition to a different industry permanently",ok:false}],
+     explain:"Like holiday retail workers, these employees face predictable, seasonal gaps. Short-term benefits that bridge the off-season gap are the most targeted response. Stimulus and retraining are mismatched to this type.",
+     sup:"Seasonal benefits match this situation because the unemployment is temporary and predictable. Using stimulus would be wrong because the economy isn't in a recession — it's just...",
+     mod:"I chose option ___ because this happens every year when schools go on break. Retraining doesn't make sense because the workers will be needed again when..."},
+   wb:["predictable","seasonal","school year","temporary","pattern","spike","recurring","demand"],
+   sup:"I chose this answer because the extra work was tied to a predictable time of year — when schools reopen...",
+   mod:"I chose Seasonal because the extra jobs happened when schools reopened, which is predictable every year. This is different from frictional because..."},
+  {id:6,title:"Warehouse Job Search",industry:"Logistics",difficulty:"Medium",
+   event:"A logistics worker in Brewster quits his warehouse job because the commute and schedule were not working for his family. He has experience and expects to find a similar job soon but is unemployed for a month while searching.",
+   eventEasy:"A warehouse worker in Brewster quit his job because it was too far from home. He is looking for a new warehouse job nearby. He knows jobs like his exist — he just needs to find one.",
+   correct:"Frictional",explanation:"This is <strong>frictional unemployment</strong> because the worker voluntarily left one job and is temporarily unemployed while searching for another. His skills are still in demand.",
+   hint:"Did he lose this job because of the economy, technology, or the season? Or did he choose to leave while looking for something better?",
+   extension:"How is this different from structural unemployment, even though both workers are unemployed?",
+   policy:{q:"This Brewster warehouse worker will likely find a new job within weeks. What is the BEST policy response?",
+     opts:[{l:"A",t:"Provide short-term unemployment benefits and job-matching services to speed up the transition",ok:true},{l:"B",t:"Launch a government stimulus program to create new warehouse jobs in Brewster",ok:false},{l:"C",t:"Mandate companies provide 6 months of retraining before any worker can be let go",ok:false}],
+     explain:"This is a short-term voluntary transition. The worker has the skills — he just needs support during the gap. Stimulus and mandatory retraining are disproportionate for temporary, voluntary unemployment.",
+     sup:"Short-term benefits fit here because frictional unemployment is about the time it takes to find a match, not a skills problem. Stimulus would be wrong because...",
+     mod:"I chose option ___ because this worker already has the right skills. Creating new jobs through stimulus doesn't help because he just needs to..."},
+   wb:["voluntary","frictional","temporary","searching","skills","transition","between jobs","job placement"],
+   sup:"I chose this answer because the worker left voluntarily and his skills are still valuable — he just needs time...",
+   mod:"I chose Frictional because the worker quit on his own and is looking for a similar job. His skills are still useful because..."},
+  {id:7,title:"Manufacturing Orders Collapse",industry:"Manufacturing",difficulty:"Challenging",
+   event:"A national recession causes consumers and businesses to buy fewer products. A Brewster manufacturing firm receives far fewer orders than usual and lays off workers until the economy improves.",
+   eventEasy:"The whole country is in a recession — people are spending less everywhere. A Brewster factory is getting fewer orders and had to let workers go. When the economy gets better, they plan to hire again.",
+   correct:"Cyclical",explanation:"This is <strong>cyclical unemployment</strong> because the layoffs are driven by a decline in the business cycle and weaker overall demand — not technology, not a season, not a voluntary change.",
+   hint:"Is this factory laying off workers because of a new machine, a slow season, or because the WHOLE ECONOMY is buying less right now?",
+   extension:"What clue in the scenario most clearly points to cyclical rather than structural unemployment?",
+   policy:{q:"A national recession is causing layoffs at Brewster manufacturers. What combination of policies would BEST address this?",
+     opts:[{l:"A",t:"Expand job retraining programs and fund new technology education centers",ok:false},{l:"B",t:"Use government stimulus spending and cut interest rates to boost overall economic activity",ok:true},{l:"C",t:"Extend seasonal unemployment benefits until the busy manufacturing season returns",ok:false}],
+     explain:"Cyclical unemployment requires boosting aggregate demand across the whole economy. Fiscal stimulus and monetary policy are the standard tools. Retraining addresses structural problems; there is no 'manufacturing season' that fixes a recession.",
+     sup:"Stimulus and interest rate cuts make sense for a recession because they boost the whole economy. This differs from structural unemployment because...",
+     mod:"I chose option ___ because a recession means the whole economy needs to grow. Retraining programs won't help because the workers' skills are still good — the problem is..."},
+   wb:["recession","stimulus","aggregate demand","monetary policy","business cycle","interest rates","layoffs","economy"],
+   sup:"I chose this answer because the whole economy slowed down — this isn't about technology or seasons, it's about demand falling everywhere...",
+   mod:"I chose Cyclical because a recession caused the factory to lose orders. This is different from structural because the workers will likely be hired back when..."},
+  {id:8,title:"New Software at the Clinic",industry:"Health Care & Services",difficulty:"Challenging",
+   event:"A large medical office serving the Brewster area adopts an advanced scheduling system. Some office workers are let go because they cannot use the new software, while the clinic hires workers with different technology skills.",
+   eventEasy:"A doctor's office in Brewster switched to a new computer system. Some workers who didn't know how to use it lost their jobs. The clinic hired new workers who had technology skills instead.",
+   correct:"Structural",explanation:"This is <strong>structural unemployment</strong> because the required job skills permanently changed. Some workers no longer match what employers need, even though jobs still exist — for people with different skills.",
+   hint:"Are workers losing jobs because the economy got worse, because it's a slow season, or because the SKILLS needed permanently changed?",
+   extension:"Why is retraining often the most important long-term response to structural unemployment?",
+   policy:{q:"Office workers at the Brewster clinic lost jobs because of new technology. What is the BEST long-term policy response?",
+     opts:[{l:"A",t:"Cut interest rates to stimulate economic growth and increase overall hiring",ok:false},{l:"B",t:"Offer seasonal reemployment bonuses to workers who return in the spring hiring cycle",ok:false},{l:"C",t:"Fund retraining and digital skills programs so workers can qualify for the technology-driven jobs that now exist",ok:true}],
+     explain:"Structural unemployment requires matching workers to new skill demands. Retraining programs are the most direct long-term solution. Lower interest rates address cyclical problems; there is no seasonal cycle here.",
+     sup:"Retraining programs are right for structural unemployment because the problem is a permanent skills mismatch. This is different from frictional unemployment because...",
+     mod:"I chose option ___ because the workers need new technology skills to get hired again. Interest rate cuts won't help because the problem is not the economy — it's..."},
+   wb:["structural","retraining","technology","skills mismatch","software","permanent","digital skills","new skills"],
+   sup:"I chose this answer because the job requirements changed permanently — the clinic needs different skills now...",
+   mod:"I chose Structural because new technology changed what skills the clinic needs. This is structural and not cyclical because..."}
+];
+
+const NEWS=[
+  {id:"nova",headline:"Federal Workforce Changes Ripple Through Northern Virginia",source:"WTOP News — April 2026",tag:"Structural vs. Cyclical Debate",
+   brief:"Unemployment rates in Northern Virginia's Fairfax, Loudoun, and Prince William counties all rose year over year. Local officials pointed to federal workforce contraction as a key cause, noting that many displaced federal workers and contractors did not always match the skills private employers currently needed. Officials discussed helping workers 'recalibrate and reskill' as the regional labor market shifted. Despite rising unemployment, job postings remained relatively plentiful in technology and healthcare sectors.",
+   briefEasy:"In Northern Virginia, more people lost their jobs recently. Many worked for the federal government. Even though there are job openings in the area, the workers who lost jobs don't always have the right skills for those new jobs. Leaders are talking about helping people learn new skills.",
+   best:"Structural",alt:"Cyclical",
+   explain:"<strong>Structural</strong> is the strongest answer because the article emphasizes a skills mismatch — jobs exist, but displaced workers don't match what employers need. Officials explicitly mention 'reskilling,' which is the hallmark of structural unemployment. <strong>Cyclical</strong> is plausible because unemployment is rising, but the key detail is that jobs are still available — the barrier is skill matching, not economic collapse.",
+   pols:[{l:"A",t:"Government stimulus spending to create more federal jobs and reverse the workforce cuts",ok:false},{l:"B",t:"Regional retraining and reskilling programs to match displaced workers with available private-sector jobs",ok:true},{l:"C",t:"Extend seasonal unemployment benefits through the next fiscal quarter",ok:false}],
+   polExplain:"The core problem is a skills mismatch — jobs exist but workers need new qualifications. Retraining programs are the most direct response. Stimulus to restore federal jobs doesn't fix the skill gap; seasonal benefits are irrelevant.",
+   sup:"The best unemployment type for this article is... because the article says workers need to 'reskill,' which means...",
+   mod:"I chose ___ because even though jobs exist, workers need new skills. The article says ___ which supports this because..."},
+  {id:"grads",headline:"Recent College Graduates Face a Difficult Entry-Level Job Market",source:"Bureau of Labor Statistics Data — October 2024",tag:"Frictional vs. Structural Debate",
+   brief:"Recent college graduates faced significant unemployment challenges in late 2024. According to Bureau of Labor Statistics data, the unemployment rate for recent bachelor's degree recipients reached 15.3% in October 2024. Many graduates were actively applying and interviewing, but matching their credentials to employer openings was taking longer than expected. Some economists noted a mismatch between graduates' skills and what employers specifically sought, while others emphasized this was a normal, temporary transition period.",
+   briefEasy:"In late 2024, many new college graduates were having trouble finding jobs. About 15 out of every 100 recent graduates were unemployed. Most were applying for jobs but it was taking a long time. Some people said graduates didn't have the exact skills employers wanted. Others said this is normal — it just takes time to find your first job after college.",
+   best:"Frictional",alt:"Structural",
+   explain:"<strong>Frictional</strong> is the strongest answer because graduates are actively searching and in transition from school to work — the classic definition of frictional unemployment. <strong>Structural</strong> is a reasonable alternative if you focus on the skills mismatch angle, but the key distinguishing factor is that these graduates are qualified — they are in a temporary transition, not permanently displaced.",
+   pols:[{l:"A",t:"Fund long-term retraining programs to completely retrain graduates in new career fields",ok:false},{l:"B",t:"Expand career placement services, internship pipelines, and short-term unemployment support during the job search",ok:true},{l:"C",t:"Launch a national economic stimulus program to create more entry-level jobs across all industries",ok:false}],
+   polExplain:"Since frictional unemployment is a temporary transition issue, the best response speeds up the matching process — career placement, internship connections, and short-term income support. Full retraining is overkill for graduates who already have degrees. Broad stimulus doesn't target the transition-to-work challenge.",
+   sup:"I think this is mainly ___ unemployment because graduates are in transition between school and work. The alternative type ___ is weaker because...",
+   mod:"I chose ___ because the graduates are looking for jobs but haven't found them yet. The 15.3% rate is high because ___ not because..."},
+  {id:"ai",headline:"AI Could Drive Unemployment Higher — CEO Warns Retraining Is Essential",source:"TipRanks Business Analysis — April 2026",tag:"Structural Unemployment",
+   brief:"A prominent CEO warned in April 2026 that artificial intelligence could significantly reshape the workforce, potentially eliminating or transforming many white-collar jobs. The executive stated that workers in fields like accounting, legal research, and data processing could face displacement as AI takes over tasks previously done by humans. The CEO emphasized that retraining was not optional — it was essential for workers to remain employable. Analysts noted this represents a longer-term structural shift in the labor market. Note: specific unemployment predictions cited are from one executive, not established economic data.",
+   briefEasy:"A business leader warned that AI (artificial intelligence) could take over many office jobs — like accounting, research, and data work. He said workers will need to learn new skills to keep working. Experts say this is a long-term change to the economy, not a temporary problem. Technology is permanently changing what kinds of jobs exist. (Note: the numbers in this article are one person's prediction, not official data.)",
+   best:"Structural",alt:"Cyclical",
+   explain:"<strong>Structural</strong> is the clear answer because technology is permanently changing what skills the economy needs. The CEO's emphasis on retraining as 'essential' — not temporary benefits — signals this is a long-term shift in labor demand, not a recession. <strong>Cyclical</strong> is weaker because the article does not describe a general economic downturn; it describes permanent technological transformation.",
+   pols:[{l:"A",t:"Cut interest rates and increase government spending to stimulate the economy during the downturn",ok:false},{l:"B",t:"Extend unemployment benefits through the next economic cycle until the market recovers naturally",ok:false},{l:"C",t:"Invest in large-scale retraining programs and digital workforce education to prepare workers for AI-era jobs",ok:true}],
+   polExplain:"The article explicitly identifies retraining as essential — matching the structural unemployment response. Stimulus addresses cyclical demand collapse, not technology-driven skill obsolescence. Waiting for market recovery misunderstands the permanent nature of AI-driven displacement.",
+   sup:"This article is about structural unemployment because AI is permanently changing the types of jobs that exist. The alternative cyclical answer is weaker because...",
+   mod:"I chose ___ because AI is changing what jobs exist, not just how many. Cutting interest rates won't help because the problem is not a recession — it's..."}
+];
+
+let ST=(()=>{try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null;}catch(e){return null;}})() || {name:'',period:'',level:'standard',screen:'landing',sc:0,resp:{},hints:{},polSel:{},polRev:{},polJust:{},midChoice:'',midText:'',finalCompare:'',ecAnswer:'',newsId:'',newsResp:{primary:'',alt:'',evidence:'',whyWeaker:'',polSel:-1,polRev:false,justification:''}};
+
+function save(){localStorage.setItem(KEY,JSON.stringify(ST));const p=document.getElementById('savePip');p.style.background='var(--green)';setTimeout(()=>p.style.background='var(--ink3)',1500);}
+function reset(){localStorage.removeItem(KEY);location.reload();}
+function getR(id){if(!ST.resp[id])ST.resp[id]={sel:'',just:''};return ST.resp[id];}
+
+function setLevel(l){ST.level=l;save();document.getElementById('lStd').className='lvl-btn'+(l==='standard'?' on-std':'');document.getElementById('lSup').className='lvl-btn'+(l==='supported'?' on-sup':'');document.getElementById('lMod').className='lvl-btn'+(l==='modified'?' on-mod':'');if(ST.screen==='scenario')renderScenario();}
+function lvlTag(){const m={standard:'',supported:'<div style="font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;background:rgba(37,99,235,.15);color:var(--blue);border:1px solid rgba(37,99,235,.25);margin-bottom:12px;">📗 Supported</div>',modified:'<div style="font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;background:rgba(21,128,61,.12);color:var(--green);border:1px solid rgba(21,128,61,.25);margin-bottom:12px;">🟡 Modified</div>'};return m[ST.level]||'';}
+
+function goTo(name){ST.screen=name;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+name).classList.add('active');updateProg();save();window.scrollTo(0,0);}
+function updateProg(){const pcts={landing:0,briefing:5,scenario:0,reflection:52,final:78,news:90,export:100};let pct=pcts[ST.screen]||0,lbl='Ready';if(ST.screen==='scenario'){pct=10+(ST.sc/SC.length)*42;lbl=`Scenario ${ST.sc+1} of ${SC.length}`;}else if(ST.screen==='briefing')lbl='Lab briefing';else if(ST.screen==='reflection')lbl='Midpoint reflection';else if(ST.screen==='final')lbl='Challenge questions';else if(ST.screen==='news')lbl='Current events analysis';else if(ST.screen==='export')lbl='Lab complete!';document.getElementById('progFill').style.width=pct+'%';document.getElementById('progLbl').textContent=lbl;document.getElementById('mastDeck').textContent=ST.name?`${ST.name} — ${ST.period||''}` : 'Understanding Unemployment in Our Community';}
+
+function renderLanding(){const has=!!localStorage.getItem(KEY);document.getElementById('screen-landing').innerHTML=`<div class="card"><div class="card-kicker">Brewster Labor Market Lab</div><h1 style="font-family:'Playfair Display',serif;font-size:clamp(20px,5vw,38px);font-weight:900;color:var(--ink);line-height:1.2;margin-bottom:10px;">Unemployment Types<br/>Scenario Lab</h1><p style="font-size:13px;color:var(--ink3);margin-bottom:22px;line-height:1.7;">Analyze 8 Brewster-area scenarios. Identify the unemployment type, explain your thinking, choose the best policy response — then apply everything to a real news headline.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;"><div><label class="fl">Your Name</label><input class="fi" id="sName" placeholder="First and last name" value="${e(ST.name)}"/></div><div><label class="fl">Class Period</label><select class="fs" id="sPer"><option value="">Select period...</option>${['Period 1','Period 2','Period 3','Period 4','Period 5','Period 6','Period 7'].map(p=>`<option value="${p}"${ST.period===p?' selected':''}>${p}</option>`).join('')}</select></div></div><p style="font-family:Inter,sans-serif;font-size:12px;color:var(--ink3);margin-bottom:16px;line-height:1.6;">⏱ 8 scenarios + policy questions + current events analysis. Progress autosaves.</p><div class="btn-row"><button class="btn btn-gold" onclick="renderBriefing();goTo('briefing');">Enter the Lab →</button>${has?'<button class="btn btn-dk" onclick="resumeFlow()">↻ Resume</button>':''} ${has?'<button class="btn btn-dk" onclick="if(confirm(\'Clear all progress?\'))reset()">🗑 Clear</button>':''}</div></div>`;document.getElementById('sName').addEventListener('input',ev=>{ST.name=ev.target.value;save();});document.getElementById('sPer').addEventListener('change',ev=>{ST.period=ev.target.value;save();});}
+
+function resumeFlow(){const m={scenario:renderScenario,reflection:renderReflection,final:renderFinal,news:renderNews,export:renderExport};if(m[ST.screen])m[ST.screen]();else renderBriefing();goTo(ST.screen);}
+
+function renderBriefing(){document.getElementById('screen-briefing').innerHTML=`<div class="card"><div class="card-kicker">Lab Briefing</div><h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--ink);margin-bottom:14px;">Welcome to the Brewster Labor Market Lab</h2><p style="font-size:13px;color:var(--ink3);margin-bottom:16px;line-height:1.7;">For each scenario, identify the unemployment type, explain your reasoning, then choose the best policy response. At the end, analyze one real news headline.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:18px;"><div style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);border-radius:10px;padding:12px;"><div style="font-family:Inter,sans-serif;font-size:12px;font-weight:700;color:#a78bfa;margin-bottom:4px;">Frictional</div><div style="font-size:12px;color:var(--ink3);line-height:1.5;">Workers temporarily between jobs. Skills still needed.</div></div><div style="background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.2);border-radius:10px;padding:12px;"><div style="font-family:Inter,sans-serif;font-size:12px;font-weight:700;color:#93c5fd;margin-bottom:4px;">Cyclical</div><div style="font-size:12px;color:var(--ink3);line-height:1.5;">Caused by overall economic downturn. Demand falls everywhere.</div></div><div style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:10px;padding:12px;"><div style="font-family:Inter,sans-serif;font-size:12px;font-weight:700;color:#86efac;margin-bottom:4px;">Seasonal</div><div style="font-size:12px;color:var(--ink3);line-height:1.5;">Tied to predictable time of year or recurring demand pattern.</div></div><div style="background:rgba(252,211,77,.08);border:1px solid rgba(252,211,77,.2);border-radius:10px;padding:12px;"><div style="font-family:Inter,sans-serif;font-size:12px;font-weight:700;color:#fcd34d;margin-bottom:4px;">Structural</div><div style="font-size:12px;color:var(--ink3);line-height:1.5;">Workers' skills no longer match available jobs.</div></div></div><button class="btn btn-gold" onclick="ST.sc=0;renderScenario();goTo('scenario');">Start Scenario 1 →</button></div>`;}
+
+// Dynamic starters — keyed by scenario id, then by choice made
+const STARTERS={
+  1:{Frictional:{sup:"I chose Frictional because I think the retail workers left on their own and are searching for new jobs. The evidence for this is...",mod:"I chose Frictional because I think the workers quit on their own. But I'm not sure this fits because the scenario says they were let go in January, not that they..."},Cyclical:{sup:"I chose Cyclical because I think a downturn in the whole economy caused stores to cut workers. The evidence for this is...",mod:"I chose Cyclical because I think the whole economy was slow. But I'm not sure this fits because the scenario doesn't mention a recession — instead it says..."},Seasonal:{sup:"I chose Seasonal because the job loss is tied to a predictable time of year — the holiday season ends every January. The evidence is...",mod:"I chose Seasonal because the holiday season ended. This happens every year. The evidence in the scenario that shows this is predictable is..."},Structural:{sup:"I chose Structural because I think technology or a permanent change caused these job losses. The evidence for this is...",mod:"I chose Structural because I think the jobs disappeared permanently. But I'm wondering if this is right because the scenario doesn't mention technology — instead it says..."}},
+  2:{Frictional:{sup:"I chose Frictional because the worker left voluntarily and is just searching for a new job. Her skills are still valuable. The evidence is...",mod:"I chose Frictional because she quit on her own and is looking for the same kind of job. The scenario shows she left by choice because it says..."},Cyclical:{sup:"I chose Cyclical because I think the economy made it hard for her to find work. The evidence for this is...",mod:"I chose Cyclical because I think the whole economy is slow. But I'm not sure this fits because the scenario doesn't mention a recession — instead it says..."},Seasonal:{sup:"I chose Seasonal because I think this job loss follows a predictable time of year. The evidence for this is...",mod:"I chose Seasonal because I think there is a pattern to when she lost her job. But I'm not sure this fits because the scenario doesn't mention a season — instead it says..."},Structural:{sup:"I chose Structural because I think her skills no longer match what employers need. The evidence for this is...",mod:"I chose Structural because I think her job skills are outdated. But I'm not sure this fits because the scenario says she expects to find a similar job, which means..."}},
+  3:{Frictional:{sup:"I chose Frictional because I think these workers left on their own and are searching for new jobs. The evidence is...",mod:"I chose Frictional because I think the workers quit. But I'm not sure this fits because the scenario says they were laid off, which means..."},Cyclical:{sup:"I chose Cyclical because the layoffs were caused by a downturn in the whole economy — orders fell because of a national recession. The evidence is...",mod:"I chose Cyclical because a recession caused fewer orders. The scenario shows the whole economy is involved because it says..."},Seasonal:{sup:"I chose Seasonal because I think this job loss follows a predictable time of year. The evidence for this is...",mod:"I chose Seasonal because I think there is a seasonal pattern here. But I'm not sure this fits because the scenario mentions a national downturn, not a time of year — it says..."},Structural:{sup:"I chose Structural because I think technology or a permanent change caused these job losses. The evidence for this is...",mod:"I chose Structural because I think the jobs disappeared permanently. But the scenario says workers will be rehired when the economy improves, which makes me think..."}},
+  4:{Frictional:{sup:"I chose Frictional because I think the workers left on their own and are searching for new jobs. The evidence is...",mod:"I chose Frictional because I think the workers quit voluntarily. But I'm not sure this fits because the scenario says they lost jobs due to automation, which means..."},Cyclical:{sup:"I chose Cyclical because I think a downturn in the whole economy caused these layoffs. The evidence for this is...",mod:"I chose Cyclical because I think the whole economy slowed down. But I'm not sure this fits because the scenario mentions robots and automation, not a recession — it says..."},Seasonal:{sup:"I chose Seasonal because I think this job loss follows a predictable time of year. The evidence for this is...",mod:"I chose Seasonal because I think there is a seasonal pattern. But I'm not sure this fits because the scenario doesn't mention time of year — instead it says..."},Structural:{sup:"I chose Structural because technology permanently changed the skills the factory needs. There is now a mismatch — the evidence is...",mod:"I chose Structural because robots replaced the workers permanently. The scenario shows the skills changed forever because it says..."}},
+  5:{Frictional:{sup:"I chose Frictional because I think these workers left on their own and are between jobs. The evidence is...",mod:"I chose Frictional because I think the workers are just searching for new jobs. But I'm not sure this fits because they didn't quit — they were released when..."},Cyclical:{sup:"I chose Cyclical because I think the whole economy caused this job loss. The evidence for this is...",mod:"I chose Cyclical because I think a recession is involved. But I'm not sure this fits because the scenario doesn't mention a national downturn — instead it says..."},Seasonal:{sup:"I chose Seasonal because the extra staffing was tied to a predictable pattern — schools reopen every year at the same time. The evidence is...",mod:"I chose Seasonal because the jobs appeared when schools reopened, which happens every year. The scenario shows this is predictable because it says..."},Structural:{sup:"I chose Structural because I think technology or a permanent change caused these job losses. The evidence for this is...",mod:"I chose Structural because I think these jobs disappeared permanently. But the scenario says staffing returned to normal, which makes me think..."}},
+  6:{Frictional:{sup:"I chose Frictional because the worker left voluntarily and is searching for a similar job — his skills are still in demand. The evidence is...",mod:"I chose Frictional because he quit on his own and expects to find the same kind of work. The scenario shows he has marketable skills because it says..."},Cyclical:{sup:"I chose Cyclical because I think the whole economy caused this job loss. The evidence for this is...",mod:"I chose Cyclical because I think a recession is involved. But I'm not sure this fits because the scenario says he quit on his own, not that he was laid off due to a recession — it says..."},Seasonal:{sup:"I chose Seasonal because I think this job loss follows a predictable time of year. The evidence for this is...",mod:"I chose Seasonal because I think there is a seasonal pattern. But I'm not sure this fits because the scenario doesn't mention time of year — instead it says he quit because..."},Structural:{sup:"I chose Structural because I think his skills no longer match what employers need. The evidence for this is...",mod:"I chose Structural because I think his job skills are outdated. But I'm not sure this fits because the scenario says he expects to find a similar job, which means his skills are still..."}},
+  7:{Frictional:{sup:"I chose Frictional because I think these workers left voluntarily and are searching for new jobs. The evidence is...",mod:"I chose Frictional because I think the workers quit. But I'm not sure this fits because the scenario says they were laid off due to falling orders — it says..."},Cyclical:{sup:"I chose Cyclical because the layoffs were caused by a recession and falling demand across the whole economy. The evidence is...",mod:"I chose Cyclical because a national recession caused fewer orders. The scenario shows the whole economy is involved because it says..."},Seasonal:{sup:"I chose Seasonal because I think this job loss follows a predictable time of year. The evidence for this is...",mod:"I chose Seasonal because I think there is a seasonal pattern. But I'm not sure this fits because the scenario mentions a recession — not a season — it says..."},Structural:{sup:"I chose Structural because I think technology or a permanent change caused these job losses. The evidence for this is...",mod:"I chose Structural because I think the jobs are gone permanently. But the scenario says workers will be rehired when the economy improves, which makes me think..."}},
+  8:{Frictional:{sup:"I chose Frictional because I think the workers left on their own and are searching for new jobs. The evidence is...",mod:"I chose Frictional because I think they quit voluntarily. But I'm not sure this fits because the scenario says they were let go because of new software — it says..."},Cyclical:{sup:"I chose Cyclical because I think a downturn in the whole economy caused these layoffs. The evidence for this is...",mod:"I chose Cyclical because I think the whole economy is slow. But I'm not sure this fits because the scenario mentions new technology, not a recession — it says..."},Seasonal:{sup:"I chose Seasonal because I think this job loss follows a predictable time of year. The evidence for this is...",mod:"I chose Seasonal because I think there is a seasonal pattern. But I'm not sure this fits because the scenario doesn't mention time of year — instead it says..."},Structural:{sup:"I chose Structural because new technology permanently changed the skills the clinic needs — the old workers don't match the new jobs. The evidence is...",mod:"I chose Structural because new software changed what skills are needed forever. The scenario shows this is permanent because it says..."}}
+};
+
+function renderScenario(){
+  const s=SC[ST.sc],r=getR(s.id),easy=ST.level!=='standard',mod=ST.level==='modified',sup=ST.level==='supported';
+  // tracker — show done if answered, no correct/wrong coloring
+  const tracker=SC.map((sc,i)=>{const rr=getR(sc.id);let cls='sc-pip';if(i===ST.sc)cls+=' cur';else if(rr.sel)cls+=' done';return `<div class="${cls}">${i+1}</div>`;}).join('');
+  const typeRef=[{cls:'tc-f',name:'Frictional',k:'f',def:'Temporarily between jobs. Skills still needed.'},{cls:'tc-c',name:'Cyclical',k:'c',def:'Caused by overall economic downturn.'},{cls:'tc-s',name:'Seasonal',k:'s',def:'Tied to predictable time of year.'},{cls:'tc-st',name:'Structural',k:'st',def:"Skills no longer match available jobs."}].map(t=>`<div class="tc ${t.cls}" id="tc_${t.k}" onclick="toggleTC('${t.k}')"><div class="tc-name">${t.name}</div><div class="tc-tap" id="tt_${t.k}">Expand ▼</div><div class="tc-def">${t.def}</div></div>`).join('');
+  const dotC={Frictional:'#a78bfa',Cyclical:'#93c5fd',Seasonal:'#86efac',Structural:'#fcd34d'};
+  // answer buttons — just highlight selection, no correct/wrong reveal
+  const opts=['Frictional','Cyclical','Seasonal','Structural'].map(t=>{const cls='ans-btn'+(r.sel===t?' sel':'');return `<button class="${cls}" onclick="selectAns('${t}')"><span class="type-dot" style="background:${dotC[t]};"></span>${t}</button>`;}).join('');
+  // dynamic starter based on what the student chose
+  let starterHtml='';
+  if(r.sel && (mod||sup)){
+    const choiceStarters=STARTERS[s.id]?.[r.sel];
+    if(choiceStarters){
+      const txt=mod?choiceStarters.mod:choiceStarters.sup;
+      starterHtml=`<div class="starter ${mod?'starter-mod':'starter-sup'}">💡 ${txt}</div>`;
+    }
+  }
+  const wbHtml=mod?`<div class="word-bank"><div class="wb-lbl">📚 Word Bank — click to insert</div><div class="wb-chips">${s.wb.map(w=>`<span class="wc" onclick="insertWord('${w}')">${w}</span>`).join('')}</div></div>`:'';
+  // policy section appears as soon as an answer is selected — no reveal gate
+  let policyHtml='';
+  if(r.sel){
+    const ps=ST.polSel[s.id],pr=ST.polRev[s.id],pj=ST.polJust[s.id]||'';
+    const polOpts=s.policy.opts.map((o,i)=>{let cls='pol-opt';if(pr){if(o.ok)cls+=' pol-ok';else if(ps===i&&!o.ok)cls+=' pol-wrong';}else if(ps===i)cls+=' sel';return `<button class="${cls}" onclick="${pr?'':'selPol('+i+')'}" ${pr?'disabled':''}><span class="pol-letter">${o.l}.</span><span>${o.t}</span></button>`;}).join('');
+    const polFb=pr?`<div class="pol-fb show ${ps!==undefined&&s.policy.opts[ps]?.ok?'pol-fb-ok':'pol-fb-wrong'}"><div style="font-family:Inter,sans-serif;font-weight:700;margin-bottom:5px;">${ps!==undefined&&s.policy.opts[ps]?.ok?'✅ Correct policy choice!':'❌ Not the best fit'}</div><div style="font-size:13px;color:var(--ink2);line-height:1.75;">${s.policy.explain}</div></div>`:'';
+    const polStarter=pr?(mod&&s.policy.mod?`<div class="starter starter-mod" style="margin-top:10px;">📝 ${s.policy.mod}</div>`:sup&&s.policy.sup?`<div class="starter starter-sup" style="margin-top:10px;">💡 ${s.policy.sup}</div>`:''):'';
+    policyHtml=`<div class="policy-section"><div class="policy-kicker">🏛 Policy Response</div><p class="policy-q">${s.policy.q}</p>${polOpts}${!pr?`<button class="btn btn-dk" style="margin-top:8px;" onclick="revPol(${s.id})">Check Policy Answer</button>`:''}${polFb}${pr?`${polStarter}<div style="margin-top:10px;"><label class="fl">Explain your policy choice</label><textarea class="field-ta" id="polJTA" placeholder="I chose this policy because...">${e(pj)}</textarea></div>`:''}</div>`;
+  }
+  // extension always visible once an answer is chosen
+  const extHtml=r.sel?`<div class="ext-box show"><div class="ext-kicker">🔭 Extension Question</div><div style="font-size:13px;color:var(--ink2);line-height:1.6;">${s.extension}</div></div>`:'';
+  const diffCls={Easy:'diff-easy',Medium:'diff-med',Challenging:'diff-hard'}[s.difficulty];
+  const isLast=ST.sc===SC.length-1;
+  const contLbl=isLast?'Go to Challenge Questions →':ST.sc===3?'Continue to Midpoint Reflection →':'Next Scenario →';
+  document.getElementById('screen-scenario').innerHTML=`${lvlTag()}<div class="sc-tracker">${tracker}</div><div class="card"><div style="margin-bottom:10px;"><span class="diff-tag ${diffCls}">${s.difficulty}</span><span class="ind-tag">🏭 ${s.industry}</span></div><div class="card-kicker">Scenario ${s.id} of ${SC.length}</div><h2 class="card-hed serif">${s.title}</h2></div><div class="card" style="padding:16px;"><div class="card-kicker">Quick Reference</div><div class="type-ref">${typeRef}</div></div><div class="card"><div class="card-kicker">What Happened in Brewster</div><div class="event-box${easy?' easy':''}">${easy?s.eventEasy:s.event}</div><div class="card-kicker" style="margin-top:16px;">Your Analysis</div><div class="ans-grid">${opts}</div><button class="hint-btn" id="hb_${s.id}" onclick="showHint(${s.id})" ${ST.hints[s.id]?'style="display:none;"':''}>💡 Need a hint?</button><div class="hint-box${ST.hints[s.id]?' show':''}" id="hbox_${s.id}">💡 <strong>Hint:</strong> ${s.hint}</div><div style="margin-bottom:12px;"><label class="fl">Explain Your Reasoning</label>${!r.sel&&(mod||sup)?`<div class="starter ${mod?'starter-mod':'starter-sup'}" style="opacity:.5;">💡 Select an answer above — your sentence starter will appear here.</div>`:starterHtml}${wbHtml}<textarea class="field-ta" id="justTA" placeholder="${r.sel?'I chose this answer because...':'Select an answer type above first...'}">${e(r.just)}</textarea></div>${policyHtml}${extHtml}<div class="btn-row"><button class="btn btn-dk" onclick="prevSc()">← Back</button><button class="btn btn-gold" onclick="advSc()">${contLbl}</button><button class="btn btn-dk" onclick="save();alert('Saved!')">⏸ Pause</button></div></div>`;
+  document.getElementById('justTA').addEventListener('input',ev=>{r.just=ev.target.value;save();});
+  document.getElementById('polJTA')?.addEventListener('input',ev=>{ST.polJust[s.id]=ev.target.value;save();});
+}
+
+function toggleTC(k){const c=document.getElementById('tc_'+k),t=document.getElementById('tt_'+k);const o=c.classList.contains('open');c.classList.toggle('open',!o);t.textContent=o?'Expand ▼':'Hide ▲';}
+function selectAns(t){const s=SC[ST.sc],r=getR(s.id);r.sel=t;save();renderScenario();}
+function selPol(i){const s=SC[ST.sc];if(ST.polRev[s.id])return;ST.polSel[s.id]=i;save();renderScenario();}
+function revPol(id){ST.polRev[id]=true;save();renderScenario();}
+function showHint(id){ST.hints[id]=true;save();const b=document.getElementById('hb_'+id),h=document.getElementById('hbox_'+id);if(b)b.style.display='none';if(h)h.classList.add('show');}
+function insertWord(w){const ta=document.getElementById('justTA');if(ta){const p=ta.selectionStart;ta.value=ta.value.substring(0,p)+(p&&ta.value[p-1]!==' '?' ':'')+w+' '+ta.value.substring(p);ta.focus();getR(SC[ST.sc].id).just=ta.value;save();}}
+function advSc(){if(ST.sc===3){renderReflection();goTo('reflection');return;}if(ST.sc<SC.length-1){ST.sc++;renderScenario();goTo('scenario');return;}renderFinal();goTo('final');}
+function prevSc(){
+  if(ST.screen==='scenario'){
+    if(ST.sc>0){ST.sc--;renderScenario();goTo('scenario');return;}
+    renderBriefing();goTo('briefing');return;
+  }
+  if(ST.screen==='reflection'){
+    ST.sc=3;renderScenario();goTo('scenario');return;
+  }
+  if(ST.screen==='final'){
+    ST.sc=SC.length-1;renderScenario();goTo('scenario');return;
+  }
+  if(ST.screen==='news'){
+    renderFinal();goTo('final');return;
+  }
+  if(ST.screen==='export'){
+    renderNews();goTo('news');return;
+  }
+}
+
+function renderReflection(){
+  const sup=ST.level!=='standard',mod=ST.level==='modified';
+  const choices=[{val:'frictional',lbl:'Frictional is easiest',sub:'I can tell when a worker is just between jobs'},{val:'seasonal',lbl:'Seasonal is easiest',sub:'The time-of-year pattern is clear to me'},{val:'cyclical',lbl:'Cyclical is easiest',sub:'I can spot when the whole economy is the cause'},{val:'structural',lbl:'Structural is easiest',sub:'Technology or skills mismatch is clear to me'}];
+  document.getElementById('screen-reflection').innerHTML=`${lvlTag()}<div class="card"><div class="card-kicker">⏸ Midpoint Reflection</div><h2 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--ink);margin-bottom:16px;">After 4 scenarios — pause and look for patterns.</h2><label class="fl">Which type has been EASIEST to identify?</label><div style="margin-bottom:16px;">${choices.map(c=>`<div class="choice-card${ST.midChoice===c.val?' sel':''}" onclick="ST.midChoice='${c.val}';save();renderReflection()"><div class="choice-title">${c.lbl}</div><div style="font-family:Inter,sans-serif;font-size:12px;color:var(--ink3);margin-top:2px;">${c.sub}</div></div>`).join('')}</div><label class="fl">Explain why — and which type has been HARDEST?</label>${sup?`<div class="starter ${mod?'starter-mod':'starter-sup'}">💡 The easiest type for me has been... because... The hardest has been... I get confused when...</div>`:''}<textarea class="field-ta" id="midTA" placeholder="The easiest type for me has been... because...">${e(ST.midText)}</textarea><div class="btn-row"><button class="btn btn-dk" onclick="prevSc()">← Back to Scenario 4</button><button class="btn btn-gold" onclick="ST.sc=4;renderScenario();goTo('scenario');">Continue to Scenario 5 →</button><button class="btn btn-dk" onclick="save();alert('Saved!')">⏸ Save</button></div></div>`;
+  document.getElementById('midTA').addEventListener('input',ev=>{ST.midText=ev.target.value;save();});
+}
+
+function renderFinal(){
+  const score=calcScore(),pct=Math.round((score.c/score.t)*100),msg=pct>=90?'Outstanding economic analysis!':pct>=75?'Strong work — well done!':pct>=60?'Good effort — review the scenarios you missed.':'Review the definitions and try again.',sup=ST.level!=='standard',mod=ST.level==='modified';
+  document.getElementById('screen-final').innerHTML=`${lvlTag()}<div class="card" style="text-align:center;padding:24px;"><div class="score-big">${score.c}<span class="score-denom"> / ${score.t}</span></div><div style="font-family:Inter,sans-serif;font-size:14px;color:var(--ink2);margin-top:8px;">${msg}</div></div><div class="card"><div class="card-kicker">Challenge Question</div><h2 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--ink);margin-bottom:10px;">Compare Cyclical vs. Structural</h2><p style="font-size:13px;color:var(--ink3);margin-bottom:10px;line-height:1.6;">Explain the difference between cyclical and structural unemployment. How would you tell them apart in a real Brewster scenario?</p>${sup?`<div class="starter ${mod?'starter-mod':'starter-sup'}">💡 Cyclical unemployment happens when the whole economy... Structural unemployment happens when technology or skills... The key difference is... A Brewster example would be...</div>`:''}<textarea class="field-ta" id="compareTA" style="min-height:100px;" placeholder="Cyclical unemployment happens when...">${e(ST.finalCompare)}</textarea><div class="ec-card"><div class="ec-badge">⭐ Extra Credit — Optional</div><h3 style="font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);margin-bottom:8px;">Create Your Own Brewster Scenario</h3><p style="font-size:13px;color:var(--ink3);margin-bottom:12px;line-height:1.7;">Write a short scenario involving a real type of business near Brewster. Identify the unemployment type AND the best policy response — then explain both.</p>${sup?`<div class="starter ${mod?'starter-mod':'starter-sup'}">💡 In Brewster, a local [business type] could experience... unemployment because... The best policy response would be... because this type requires...</div>`:''}<textarea class="field-ta" id="ecTA" placeholder="In Brewster, a local company... This would be ___ unemployment because... The best policy response would be...">${e(ST.ecAnswer)}</textarea><div style="font-family:Inter,sans-serif;font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.6;">⭐ Extra credit is graded separately. You get credit for realistic scenarios with accurate reasoning.</div></div><div class="btn-row" style="margin-top:18px;"><button class="btn btn-dk" onclick="prevSc()">← Back to Scenario 8</button><button class="btn btn-gold" onclick="renderNews();goTo('news');">Go to Current Events Analysis →</button><button class="btn btn-dk" onclick="save();alert('Saved!')">⏸ Save</button></div></div>`;
+  document.getElementById('compareTA').addEventListener('input',ev=>{ST.finalCompare=ev.target.value;save();});
+  document.getElementById('ecTA').addEventListener('input',ev=>{ST.ecAnswer=ev.target.value;save();});
+}
+
+function calcScore(){let c=0;SC.forEach(s=>{if(getR(s.id).sel===s.correct)c++;});return {c,t:SC.length};}
+
+function renderNews(){
+  const sup=ST.level!=='standard',mod=ST.level==='modified',nr=ST.newsResp,sel=ST.newsId,article=NEWS.find(n=>n.id===sel);
+  if(!article){
+    document.getElementById('screen-news').innerHTML=`${lvlTag()}<div class="card"><div class="card-kicker">Current Events Analysis</div><h2 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--ink);margin-bottom:8px;">Choose One Real-World Headline</h2><p style="font-size:13px;color:var(--ink3);margin-bottom:18px;line-height:1.6;">Each case is self-contained. Apply everything you have learned to a real economic situation.</p>${NEWS.map(n=>`<div class="news-card${sel===n.id?' sel':''}" onclick="ST.newsId='${n.id}';save();renderNews();"><div style="font-family:Inter,sans-serif;font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">${n.tag}</div><div class="news-hed">${n.headline}</div><div class="news-src">${n.source}</div></div>`).join('')}</div>`;
+    return;
+  }
+  const typeOpts=['Frictional','Cyclical','Seasonal','Structural'];
+  const polOpts=article.pols.map((o,i)=>{let cls='pol-opt';if(nr.polRev){if(o.ok)cls+=' pol-ok';else if(nr.polSel===i&&!o.ok)cls+=' pol-wrong';}else if(nr.polSel===i)cls+=' sel';return `<button class="${cls}" onclick="${nr.polRev?'':'selNewsPol('+i+')'}" ${nr.polRev?'disabled':''}><span class="pol-letter">${o.l}.</span><span>${o.t}</span></button>`;}).join('');
+  const polFb=nr.polRev?`<div class="pol-fb show ${nr.polSel>=0&&article.pols[nr.polSel]?.ok?'pol-fb-ok':'pol-fb-wrong'}"><div style="font-family:Inter,sans-serif;font-weight:700;margin-bottom:5px;">${nr.polSel>=0&&article.pols[nr.polSel]?.ok?'✅ Best policy choice!':'❌ Not the best fit'}</div><div style="font-size:13px;color:var(--ink2);line-height:1.75;">${article.polExplain}</div></div>`:'';
+  const easy=ST.level!=='standard';
+  document.getElementById('screen-news').innerHTML=`${lvlTag()}<div class="card" style="cursor:pointer;" onclick="ST.newsId='';renderNews();"><div style="font-family:Inter,sans-serif;font-size:12px;color:var(--ink3);margin-bottom:6px;">← Choose a different article</div><div style="font-family:Inter,sans-serif;font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;">${article.tag}</div><div class="card-hed serif" style="font-size:20px;">${article.headline}</div><div class="news-src">${article.source}</div></div><div class="card"><div class="card-kicker">Article Summary</div><div class="article-brief">${easy?article.briefEasy:article.brief}</div><div class="card-kicker" style="margin-top:16px;">Step 1 — Identify the Unemployment Type</div><p style="font-size:13px;color:var(--ink3);margin-bottom:12px;line-height:1.6;">Choose the <strong style="color:var(--ink);">best</strong> unemployment type AND one <strong style="color:var(--ink);">alternative</strong> that could also be argued.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;"><div><label class="fl">Best Answer</label><select class="fs" id="nPrim"><option value="">Select...</option>${typeOpts.map(t=>`<option value="${t}"${nr.primary===t?' selected':''}>${t}</option>`).join('')}</select></div><div><label class="fl">Alternative (plausible but weaker)</label><select class="fs" id="nAlt"><option value="">Select...</option>${typeOpts.map(t=>`<option value="${t}"${nr.alt===t?' selected':''}>${t}</option>`).join('')}</select></div></div><label class="fl">Evidence from the Article</label>${sup?`<div class="starter ${mod?'starter-mod':'starter-sup'}">${easy?article.mod||article.sup:article.sup||''}</div>`:''}<textarea class="field-ta" id="nEvid" placeholder="One detail from the article that supports my answer is..." style="margin-bottom:12px;">${e(nr.evidence)}</textarea><label class="fl">Why is your alternative answer WEAKER?</label>${sup?`<div class="starter ${mod?'starter-mod':'starter-sup'}">💡 My alternative answer of ___ is weaker because... The article specifically says... which points more to ___ because...</div>`:''}<textarea class="field-ta" id="nWhy" placeholder="My alternative answer is weaker because..." style="margin-bottom:16px;">${e(nr.whyWeaker)}</textarea><div class="policy-section"><div class="policy-kicker">🏛 Step 2 — Policy Response</div><p class="policy-q">Based on your analysis, which policy response BEST addresses this situation?</p>${polOpts}${!nr.polRev?`<button class="btn btn-dk" style="margin-top:8px;" onclick="revNewsPol()">Check Policy Answer</button>`:''}${polFb}${nr.polRev?`${sup?`<div class="starter ${mod?'starter-mod':'starter-sup'}" style="margin-top:10px;">💡 I chose this policy because the unemployment type is... which requires... The other options don't work because...</div>`:''}<div style="margin-top:10px;"><label class="fl">Justify your policy choice</label><textarea class="field-ta" id="nPolJ" placeholder="I chose this policy because...">${e(nr.justification)}</textarea></div>`:''}</div><div class="btn-row"><button class="btn btn-dk" onclick="prevSc()">← Back to Challenge Questions</button><button class="btn btn-gold" onclick="renderExport();goTo('export');">Complete the Lab →</button><button class="btn btn-dk" onclick="save();alert('Saved!')">⏸ Save</button></div></div>`;
+  document.getElementById('nPrim')?.addEventListener('change',ev=>{nr.primary=ev.target.value;save();});
+  document.getElementById('nAlt')?.addEventListener('change',ev=>{nr.alt=ev.target.value;save();});
+  document.getElementById('nEvid')?.addEventListener('input',ev=>{nr.evidence=ev.target.value;save();});
+  document.getElementById('nWhy')?.addEventListener('input',ev=>{nr.whyWeaker=ev.target.value;save();});
+  document.getElementById('nPolJ')?.addEventListener('input',ev=>{nr.justification=ev.target.value;save();});
+}
+
+function selNewsPol(i){if(ST.newsResp.polRev)return;ST.newsResp.polSel=i;save();renderNews();}
+function revNewsPol(){ST.newsResp.polRev=true;save();renderNews();}
+
+function buildLog(){
+  const score=calcScore(),nr=ST.newsResp,article=NEWS.find(n=>n.id===ST.newsId)||{headline:'None selected',pols:[]};
+  let t='BREWSTER LABOR MARKET LAB — STUDENT RECORD\n'+'═'.repeat(46)+'\n';
+  t+=`Student: ${ST.name||'N/A'}\nPeriod: ${ST.period||'N/A'}\nLevel: ${ST.level}\nScore: ${score.c} / ${score.t}\n\n`;
+  SC.forEach(s=>{const r=getR(s.id),ps=ST.polSel[s.id],pj=ST.polJust[s.id]||'[not written]';t+='─'.repeat(46)+'\n';t+=`Scenario ${s.id}: ${s.title} (${s.industry})\n`;t+=`Answer: ${r.sel||'[none]'} | Correct: ${s.correct} | ${r.sel===s.correct?'✓':'✗'}\n`;t+=`Reasoning: ${r.just||'[not written]'}\n`;t+=`Policy choice: ${ps!==undefined?s.policy.opts[ps].t:'[not answered]'}\n`;t+=`Policy justification: ${pj}\n\n`;});
+  t+='─'.repeat(46)+'\nMIDPOINT REFLECTION\n';t+=`Easiest type: ${ST.midChoice||'[not selected]'}\nExplanation: ${ST.midText||'[not written]'}\n\n`;
+  t+='─'.repeat(46)+'\nCHALLENGE QUESTION\n';t+=`Cyclical vs Structural: ${ST.finalCompare||'[not written]'}\n\nEXTRA CREDIT: ${ST.ecAnswer||'[not attempted]'}\n\n`;
+  t+='─'.repeat(46)+'\nCURRENT EVENTS ANALYSIS\n';t+=`Article: ${article.headline}\nBest type: ${nr.primary||'[none]'}\nAlternative: ${nr.alt||'[none]'}\n`;t+=`Evidence: ${nr.evidence||'[not written]'}\nWhy alternative is weaker: ${nr.whyWeaker||'[not written]'}\n`;const pn=nr.polSel>=0?article.pols[nr.polSel]?.t:'[not answered]';t+=`Policy choice: ${pn||'[not answered]'}\nPolicy justification: ${nr.justification||'[not written]'}\n`;
+  return t;
+}
+
+function renderExport(){
+  const log=buildLog();
+  document.getElementById('screen-export').innerHTML=`<div style="text-align:center;padding:24px 0 16px;"><div style="font-size:52px;margin-bottom:12px;">📰</div><h2 style="font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:var(--ink);">Lab Complete!</h2><p style="font-family:Inter,sans-serif;font-size:14px;color:var(--ink3);margin-top:6px;">The Brewster Gazette thanks you for your economic analysis.</p></div><div class="card"><div class="card-kicker">Your Complete Lab Record</div><div class="export-box" id="expBox">${e(log)}</div><div class="btn-row" style="margin-top:14px;"><button class="btn btn-dk" onclick="prevSc()">← Back to Current Events</button><button class="btn btn-gold" onclick="copyExp()">📋 Copy Full Record</button><button class="btn btn-dk" onclick="if(confirm('Restart?'))reset()">🔄 Restart</button></div><p style="font-family:Inter,sans-serif;font-size:12px;color:var(--ink3);margin-top:10px;line-height:1.6;">Copy this record and paste it into your assignment or submit to your teacher.</p></div>`;
+}
+function copyExp(){const el=document.getElementById('expBox');if(el)navigator.clipboard.writeText(el.textContent).then(()=>alert('Copied!')).catch(()=>alert('Select text manually and copy.'));}
+
+function openTL(){document.getElementById('tlModal').classList.add('open');document.getElementById('tPw').value='';document.getElementById('tPwErr').style.display='none';}
+function closeTL(){document.getElementById('tlModal').classList.remove('open');}
+function doTL(){if(document.getElementById('tPw').value===TPW){closeTL();document.getElementById('tlLog').textContent=buildLog();document.getElementById('tlLogModal').classList.add('open');}else{document.getElementById('tPwErr').style.display='block';}}
+function copyTL(){const el=document.getElementById('tlLog');if(el)navigator.clipboard.writeText(el.textContent).then(()=>alert('Copied!')).catch(()=>{});}
+
+function e(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');}
+
+function init(){
+  renderLanding();setLevel(ST.level||'standard');
+  document.getElementById('mastDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  if(ST.screen&&ST.screen!=='landing'){const m={scenario:renderScenario,reflection:renderReflection,final:renderFinal,news:renderNews,export:renderExport};if(m[ST.screen])m[ST.screen]();else renderBriefing();goTo(ST.screen);}else goTo('landing');
+}
+init();
+</script>
+</body>
+</html>
